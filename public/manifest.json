@@ -1,0 +1,14 @@
+{
+  "name": "منظمة سواعد دوبا للبناء الخيرية",
+  "short_name": "سواعد دوبا",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f7f2e6",
+  "theme_color": "#0a0f4d",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
