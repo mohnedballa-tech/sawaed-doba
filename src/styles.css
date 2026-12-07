@@ -147,7 +147,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .spacer { height: 14px; }
 
 /* ── بطاقة العضوية — مطابقة للتصميم المعتمد ── */
-.idcard-wrap { display: grid; gap: 18px; justify-items: center; }
+.idcard-wrap { display: grid; gap: 18px; justify-items: center; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
 .idcard {
   width: 844px; height: 532px; border-radius: 18px; overflow: hidden; position: relative;
   box-shadow: 0 12px 30px rgba(10,15,77,.18); font-family: 'Cairo', sans-serif; direction: rtl; flex: none;
