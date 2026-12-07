@@ -1,11 +1,13 @@
 import React from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, configured, fmtDate } from '../lib.js'
+import { FALLBACK_POSTS } from './Awareness.jsx'
 
 export default function Post() {
   const { id } = useParams()
   const [p, setP] = React.useState(undefined)
   React.useEffect(() => {
+    if (id.startsWith('seed-')) return setP(FALLBACK_POSTS.find((x) => x.id === id) || null)
     if (!configured) return setP(null)
     supabase.from('posts').select('*').eq('id', id).maybeSingle().then(({ data }) => setP(data || null))
   }, [id])

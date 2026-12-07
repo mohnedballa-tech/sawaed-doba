@@ -1,6 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, configured, fmtDate, POST_CATEGORIES } from '../lib.js'
+import SEED_POSTS from '../seedPosts.json'
+
+// تظهر هذه المواد للزوار إلى أن ينشر المدير موادّ من لوحة الإدارة
+export const FALLBACK_POSTS = [...SEED_POSTS].reverse().map((p, i) => ({ ...p, id: `seed-${SEED_POSTS.length - 1 - i}`, image_url: null, created_at: new Date().toISOString() }))
 
 export function usePosts(limit) {
   const [posts, setPosts] = React.useState([])
@@ -9,7 +13,11 @@ export function usePosts(limit) {
     if (!configured) { setLoading(false); return }
     let q = supabase.from('posts').select('id,title,body,category,image_url,created_at').eq('published', true).order('created_at', { ascending: false })
     if (limit) q = q.limit(limit)
-    q.then(({ data }) => { setPosts(data || []); setLoading(false) })
+    q.then(({ data, error }) => {
+      const list = data && data.length ? data : (error || !data || !data.length ? FALLBACK_POSTS : [])
+      setPosts(limit ? list.slice(0, limit) : list)
+      setLoading(false)
+    })
   }, [limit])
   return { posts, loading }
 }
