@@ -285,6 +285,7 @@ export default function Admin() {
   const [state, setState] = React.useState('loading')
   const [tab, setTab] = React.useState('members')
   const [email, setEmail] = React.useState('')
+  const [seeded, setSeeded] = React.useState(false)
 
   const check = React.useCallback(async () => {
     if (!configured) return setState('out')
@@ -301,6 +302,20 @@ export default function Admin() {
     return () => data.subscription.unsubscribe()
   }, [check])
 
+  // أول دخول للمدير: تُنشر المواد الجاهزة تلقائياً إذا لم توجد أي مادة توعية بعد
+  React.useEffect(() => {
+    if (state !== 'in') return
+    ;(async () => {
+      const { count } = await supabase.from('posts').select('id', { count: 'exact', head: true })
+      if (count) return
+      for (const sp of SEED_POSTS) {
+        await supabase.from('posts').insert({ ...sp, published: true })
+        await new Promise((r) => setTimeout(r, 300))
+      }
+      setSeeded(true)
+    })()
+  }, [state])
+
   if (state === 'loading') return <p className="muted">جارِ التحميل…</p>
   if (state === 'out') return <Login onIn={check} />
   if (state === 'denied') return (
@@ -316,7 +331,8 @@ export default function Admin() {
         <span className="muted" style={{ marginInlineStart: 'auto' }} dir="ltr">{email}</span>
         <button className="btn ghost sm" onClick={() => supabase.auth.signOut()}>خروج</button>
       </div>
-      <Overview />
+      {seeded && <div className="note ok">تم نشر 6 مواد توعية وإعلانات جاهزة — تجدها في صفحة «التوعية».</div>}
+      <Overview key={seeded ? 's' : 'n'} />
       <div className="tabs">
         {[['members', 'الأعضاء والمتطوعون'], ['requests', 'طلبات الخدمة'], ['posts', 'التوعية']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
