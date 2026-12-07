@@ -1,5 +1,6 @@
 import React from 'react'
 import { supabase, configured, fmtDate, waLink, uploadPhoto, POST_CATEGORIES, SERVICE_KINDS } from '../lib.js'
+import SEED_POSTS from '../seedPosts.json'
 
 // ── تسجيل الدخول ─────────────────────────────────────────
 function Login({ onIn }) {
@@ -192,8 +193,25 @@ function Posts() {
     try { setF({ ...f, image_url: await uploadPhoto(file, 'posts') }) } catch (ex) { alertMsg(ex.message) } finally { setBusy(false) }
   }
 
+  const missingSeed = SEED_POSTS.filter((sp) => !rows.some((r) => r.title === sp.title))
+  const addSeed = async () => {
+    setBusy(true)
+    for (const sp of missingSeed) {
+      const { error } = await supabase.from('posts').insert({ ...sp, published: true })
+      if (error) { setBusy(false); return alertMsg(error.message) }
+      await new Promise((r) => setTimeout(r, 300))
+    }
+    setBusy(false); load()
+  }
+
   return (
     <>
+      {missingSeed.length > 0 && (
+        <div className="note info" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span>جاهزة للنشر: {missingSeed.length} مواد (3 توعية + إعلانات: نفير النظافة، كيس الصائم، دعم المدارس).</span>
+          <button className="btn sm" disabled={busy} onClick={addSeed}>{busy ? 'جارِ النشر…' : 'نشر المواد الجاهزة'}</button>
+        </div>
+      )}
       <form className="card" onSubmit={save}>
         <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{editing ? 'تعديل مادة' : 'مادة توعية جديدة'}</h3>
         <div className="row2">
