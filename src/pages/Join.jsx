@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, configured, uploadPhoto } from '../lib.js'
+import PhoneInput, { validPhone } from '../components/PhoneInput.jsx'
 
 export default function Join() {
   const [f, setF] = React.useState({ full_name: '', phone: '', title: 'عضو', area: '', skills: '', is_volunteer: false })
@@ -23,7 +24,7 @@ export default function Join() {
     e.preventDefault()
     setErr('')
     if (f.full_name.trim().split(/\s+/).length < 3) return setErr('اكتب الاسم ثلاثياً على الأقل.')
-    if (f.phone.replace(/\D/g, '').length < 9) return setErr('رقم الهاتف غير صحيح.')
+    if (!validPhone(f.phone)) return setErr('رقم الهاتف غير صحيح.')
     if (!photo) return setErr('أرفق صورة شخصية واضحة للبطاقة.')
     setBusy(true)
     try {
@@ -76,10 +77,10 @@ export default function Join() {
         <div className="row2">
           <div className="field">
             <label>رقم الهاتف (واتساب) *</label>
-            <input className="input" dir="ltr" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="09xxxxxxxx" required />
+            <PhoneInput value={f.phone} onChange={(v) => setF((x) => ({ ...x, phone: v }))} required />
           </div>
           <div className="field">
-            <label>الحي / القرية</label>
+            <label>الحي / القرية (أو مدينة الإقامة خارج السودان)</label>
             <input className="input" value={f.area} onChange={set('area')} />
           </div>
         </div>

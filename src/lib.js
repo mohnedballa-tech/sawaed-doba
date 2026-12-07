@@ -55,6 +55,7 @@ function shrinkImage(file, max) {
 }
 
 export const waLink = (phone, text) => {
+  // الأرقام تُحفظ بصيغة دولية (+966… / +249…)؛ الرقم القديم بلا مفتاح يُعامل كسوداني
   let p = String(phone || '').replace(/[^\d+]/g, '')
   if (p.startsWith('+')) p = p.slice(1)
   else if (p.startsWith('00')) p = p.slice(2)

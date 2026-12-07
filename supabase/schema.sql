@@ -203,3 +203,9 @@ drop policy if exists photos_admin on storage.objects;
 create policy photos_admin on storage.objects for all
   using (bucket_id = 'photos' and public.is_admin())
   with check (bucket_id = 'photos' and public.is_admin());
+
+-- ── صلاحيات الجداول (المشاريع الجديدة لا تمنحها تلقائياً؛ RLS يبقى هو الحَكَم) ──
+grant usage on schema public to anon, authenticated;
+grant select on public.posts to anon, authenticated;
+grant insert on public.requests to anon, authenticated;
+grant select, insert, update, delete on public.posts, public.requests, public.members, public.admins to authenticated;

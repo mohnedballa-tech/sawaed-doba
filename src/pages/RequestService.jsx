@@ -1,5 +1,6 @@
 import React from 'react'
 import { supabase, configured, SERVICE_KINDS } from '../lib.js'
+import PhoneInput, { validPhone } from '../components/PhoneInput.jsx'
 
 export default function RequestService() {
   const empty = { name: '', phone: '', area: '', kind: SERVICE_KINDS[0], family_size: '', details: '' }
@@ -11,7 +12,7 @@ export default function RequestService() {
   const submit = async (e) => {
     e.preventDefault()
     setMsg(null)
-    if (f.phone.replace(/\D/g, '').length < 9) return setMsg({ t: 'err', s: 'رقم الهاتف غير صحيح.' })
+    if (!validPhone(f.phone)) return setMsg({ t: 'err', s: 'رقم الهاتف غير صحيح.' })
     setBusy(true)
     const { error } = await supabase.from('requests').insert({
       name: f.name.trim(), phone: f.phone.trim(), area: f.area, kind: f.kind,
@@ -36,7 +37,7 @@ export default function RequestService() {
           </div>
           <div className="field">
             <label>رقم الهاتف *</label>
-            <input className="input" dir="ltr" inputMode="tel" value={f.phone} onChange={set('phone')} required />
+            <PhoneInput value={f.phone} onChange={(v) => setF((x) => ({ ...x, phone: v }))} required />
           </div>
         </div>
         <div className="row2">
@@ -52,7 +53,7 @@ export default function RequestService() {
           </div>
         </div>
         <div className="field">
-          <label>الحي / القرية</label>
+          <label>الحي / القرية (أو مدينة الإقامة خارج السودان)</label>
           <input className="input" value={f.area} onChange={set('area')} />
         </div>
         <div className="field">
